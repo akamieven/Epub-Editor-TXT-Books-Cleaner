@@ -1,765 +1,165 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>محرر Epub Metadata  📚 </title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Tajawal:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
-
-    <style>
-        /* 1. تعريف خط واجهة المستخدم المطلوب (booksfont.ttf) */
-        @font-face {
-            font-family: 'BooksFont';
-            src: url('booksfont.ttf') format('truetype'); 
-            font-weight: normal;
-            font-style: normal;
-        }
-
-        :root { --primary: #10b981; --bg: #f3f4f6; --card: #ffffff; }
-        body { 
-            font-family: 'BooksFont', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background-color: var(--bg); 
-            color: #1f2937; 
-            margin: 0; 
-            padding: 20px; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            min-height: 100vh; 
-        }
-
-        /* ... (بقية أنماط CSS كما هي) ... */
-        .container { 
-            background-color: var(--card); 
-            padding: 2.5rem; 
-            border-radius: 15px; 
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15); 
-            max-width: 700px;
-            margin: 20px auto; 
-            animation: fadeIn 0.5s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        h1 { 
-            text-align: center; 
-            color: var(--primary); 
-            margin-bottom: 2rem; 
-            font-size: 2rem;
-            border-bottom: 3px solid var(--primary);
-            padding-bottom: 10px;
-        }
-        .section { 
-            margin-bottom: 1.5rem; 
-            padding-bottom: 1.5rem; 
-            border-bottom: 1px solid #e5e7eb; 
-        }
-        label { 
-            display: block; 
-            margin-bottom: 0.5rem; 
-            font-weight: 700; 
-            color: #1f2937; 
-            font-size: 1.1rem;
-        }
-        input[type="text"], input[type="file"], select { 
-            width: 100%; 
-            padding: 12px; 
-            border: 1px solid #d1d5db; 
-            border-radius: 8px; 
-            box-sizing: border-box; 
-            margin-bottom: 10px; 
-            transition: border-color 0.3s; 
-            background-color: #ffffff;
-        }
-        input[type="text"]:focus, input[type="file"]:focus, select:focus { 
-            border-color: var(--primary); 
-            outline: none; 
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); 
-        }
-        button { 
-            background-color: var(--primary); 
-            color: white; 
-            padding: 15px; 
-            border: none; 
-            border-radius: 8px; 
-            font-size: 1.1rem; 
-            cursor: pointer; 
-            transition: background 0.3s, transform 0.1s; 
-            width: 100%; 
-            font-weight: bold; 
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-        button:hover { background-color: #059669; }
-        button:active { transform: scale(0.98); }
-        button:disabled { background-color: #9ca3af; cursor: not-allowed; }
-        .status { 
-            margin-top: 20px; 
-            padding: 15px; 
-            border-radius: 8px; 
-            text-align: center; 
-            display: none; 
-            font-weight: 600; 
-            border: 1px solid;
-        }
-        .success { background-color: #d1fae5; color: #065f46; border-color: #34d399; }
-        .error { background-color: #fee2e2; color: #991b1b; border-color: #f87171; }
-        .info { font-size: 0.9rem; color: #6b7280; margin-top: -5px; margin-bottom: 10px; padding: 5px 0; }
-        /* أنماط المعاينة */
-        #fontPreviewTextAr, #fontPreviewTextEn {
-            font-family: inherit; 
-        }
-        #fontPreviewTextAr { direction: rtl; }
-        #fontPreviewTextEn { direction: ltr; }
-        /* تنسيق زر الانتقال */
-        .txt-cleaner-button-wrapper {
-            margin-top: 40px; 
-            padding-bottom: 20px; 
-            width: 100%; 
-            max-width: 700px; 
-        }
-        .txt-cleaner-button {
-            background: #A9A9A9; 
-            color: #fff; 
-            padding: 12px 25px; 
-            border-radius: 8px; 
-            border: none; 
-            font-size: 16px; 
-            cursor: pointer;
-            display: block; 
-            margin: 0 auto; 
-            max-width: 300px; 
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>محرر بيانات EPUB</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="strings.js"></script>
+  <script src="common.js"></script>
 </head>
 <body>
+  <div class="backdrop" aria-hidden="true"><span></span><span></span><span></span></div>
 
-<div class="container">
-    <h1>محرر Epub Metadata  📚</h1>
-    <p class="info" style="text-align: center; font-size: 1rem; color: var(--primary);">أداة لتعديل بيانات، غلاف، وخطوط أي كتاب EPUB.</p>
-
-    <div class="section">
-        <label for="epubFile">1. اختر ملف الكتاب (EPUB) للتحرير</label>
-        <input type="file" id="epubFile" accept=".epub">
-    </div>
-
-    <div class="section">
-        <label>2. تعديل بيانات الكتاب الأساسية (اختياري)</label>
-        <input type="text" id="bookTitle" placeholder="عنوان الكتاب الجديد">
-        <input type="text" id="bookAuthor" placeholder="اسم المؤلف الجديد">
-        <input type="text" id="bookLanguage" placeholder="رمز اللغة الجديد (مثل: ar للعربية أو en للإنجليزية)">
-        <p class="info"><strong>ملاحظة: تغيير اللغة ضروري ليتفعل الخط العربي المستورد في الكتاب وأيضا لحل بعض مشاكل إتجاه النص.</strong></p>
-    </div>
-
-    <div class="section">
-        <label for="coverFile">3. تغيير صورة الغلاف (اختياري)</label>
-        <input type="file" id="coverFile" accept="image/jpeg, image/png">
-    </div>
-
-    <div class="section">
-        <label>4. خيارات التنسيق الإضافية (اختياري)</label>
-        <div style="display: flex; gap: 20px; margin-bottom: 15px;">
-            <div>
-                <input type="radio" id="dir_rtl" name="textDirection" value="rtl">
-                <label for="dir_rtl" style="display: inline; font-weight: normal;">فرض اتجاه (RTL) ⬅️</label>
-            </div>
-            <div>
-                <input type="radio" id="dir_ltr" name="textDirection" value="ltr">
-                <label for="dir_ltr" style="display: inline; font-weight: normal;">فرض اتجاه (LTR) ➡️</label>
-            </div>
-            <div>
-                <input type="radio" id="dir_none" name="textDirection" value="none" checked>
-                <label for="dir_none" style="display: inline; font-weight: normal;">لا تغيير</label>
-            </div>
-        </div>
-        <p class="info">تحديد اتجاه القراءة (RTL/LTR) سيتم تطبيقه على جميع ملفات المحتوى.</p>
-    </div>
-    <div class="section">
-        <label>5. إجبار الكتاب على استخدام خط (اختياري)</label>
-
-        <label for="preloadedFontSelect" style="font-weight: normal; font-size: 1rem;">اختر خطاً من القائمة:</label>
-        <select id="preloadedFontSelect" onchange="handleFontSelection()">
-            <option value="none" data-type="none">-- لا تغيير على الخطوط (افتراضي) --</option>
-
-            <option value="AmjadFont" data-type="local">خط الموقع، شهرزاد نيو طبيعي (يُفَضَّل)</option>
-<option value="ScheherazadeNew-Bold" data-type="local">خط  شهرزاد نيو غامق (ScheherazadeNew-Bold)</option>
-<option value="ScheherazadeNew-Medium" data-type="local">خط شهرزاد متوسط (ScheherazadeNew-Medium)</option>
-<option value="ScheherazadeNew-SemiBold" data-type="local">خط شهرزاد سيمي بولد (ScheherazadeNew-SemiBold)</option>
-<option value="Sakkal_majalla" data-type="local">خط ساكال مجلة (Sakkal_majalla)</option>
-<option value="IBMPlexSansArabic-Regular" data-type="local">خط إيبم بليكس (IBMPlexSansArabic-Regular)</option>
-<option value="Almarai-Light" data-type="local">خط المراعي خفيف (Almarai-Light)</option>
-<option value="Almarai-Bold" data-type="local">خط المراعي غامق (Almarai-Bold)</option>
-            <option value="Cairo" data-type="google">خط القاهرة (Cairo)</option>
-            <option value="Tajawal" data-type="google">خط تجوال (Tajawal)</option>
-            <option value="Noto Naskh Arabic" data-type="google">خط نسخ جوجل (Noto Naskh Arabic)</option>
-            <option value="Aref Ruqaa" data-type="google">خط الرقعة (Aref Ruqaa)</option>
-
-        </select>
-        <p class="info" style="margin-top: 15px;">أو</p>
-
-        <label for="fontFile" style="font-weight: normal; font-size: 1rem;">اختر ملف خط خارجي (TTF/OTF/WOFF):</label>
-        <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" onchange="handleFontSelection()">
-
-        <div id="fontPreviewContainer" style="margin-top: 15px; padding: 15px; border: 1px dashed #ccc; border-radius: 8px; text-align: center; display: none;">
-            <p style="font-size: 0.9rem; color: #6b7280; margin-bottom: 10px;">معاينة الخط المُختار:</p>
-            <p id="fontPreviewTextAr" style="font-size: 1.8rem; margin-bottom: 10px;">«عندما تلعب لُعبة العروش، إمَّا أن تربح أو تموت»</p>
-            <p id="fontPreviewTextEn" style="font-size: 1.6rem; font-weight: normal;">“When you play the game of thrones, you win or you die. There is no middle ground.”</p>
-        </div>
-    </div>
-
-    <button id="processBtn" onclick="processEpub()"> تنفيذ التعديلات وتوليد الكتاب الجديد</button>
-
-    <div id="statusMsg" class="status"></div>
-</div>
-
-<div class="txt-cleaner-button-wrapper"> 
-    <button 
-        onclick="window.location.href='TXTCLEANER.html'" 
-        class="txt-cleaner-button">
-        الإنتقال إلى أداة TXT Cleaner
+  <header class="topbar glass">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
+      <span class="brand-text">أدوات الكتب</span>
+    </a>
+    <nav class="tabs" aria-label="الأدوات">
+      <a class="tab is-active" href="index.html" aria-current="page">محرر EPUB</a>
+      <a class="tab" href="TXTCLEANER.html">منظّف TXT</a>
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" data-theme-toggle>
+      <svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      <svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg>
     </button>
-</div>
-
-<script>
-    // معلومات الخطوط المحلية (التي يجب تضمين ملفاتها داخل EPUB)
-    const LOCAL_FONT_INFO = {
-        'AmjadFont': {
-            fileName: 'booksfont.ttf', 
-            localPath: 'booksfont.ttf', //
-            mime: 'font/ttf'
-        }, // ⬅️ تم إضافة الفاصلة هنا!
-'ScheherazadeNew-Bold': {
-            fileName: 'ScheherazadeNew-Bold.ttf', 
-            localPath: 'ScheherazadeNew-Bold.ttf', // 
-            mime: 'font/ttf'
-        },
-'ScheherazadeNew-Medium': {
-            fileName: 'ScheherazadeNew-Medium.ttf', 
-            localPath: 'ScheherazadeNew-Medium.ttf', // 
-            mime: 'font/ttf'
-        },
-'ScheherazadeNew-SemiBold': {
-            fileName: 'ScheherazadeNew-SemiBold.ttf', 
-            localPath: 'ScheherazadeNew-SemiBold.ttf', // 
-            mime: 'font/ttf'
-        },
-'Sakkal_majalla': {
-            fileName: 'Sakkal_majalla.ttf', 
-            localPath: 'Sakkal_majalla.ttf', // مسار الخط المحلي في نظام الملفات الخارجي
-            mime: 'font/ttf'
-        },
-'IBMPlexSansArabic-Regular': {
-            fileName: 'IBMPlexSansArabic-Regular.ttf', 
-            localPath: 'IBMPlexSansArabic-Regular.ttf', // مسار الخط المحلي في نظام الملفات الخارجي
-            mime: 'font/ttf'
-        },
-'Almarai-Light': {
-            fileName: 'Almarai-Light.ttf', 
-            localPath: 'Almarai-Light.ttf', // مسار الخط المحلي في نظام الملفات الخارجي
-            mime: 'font/ttf'
-        },
-'Almarai-Bold': {
-            fileName: 'Almarai-Bold.ttf', 
-            localPath: 'Almarai-Bold.ttf', // مسار الخط المحلي في نظام الملفات الخارجي
-            mime: 'font/ttf'
-        }
-    };
-
-
-    let fontSelection = {
-        type: 'none', // 'none', 'google', 'local', 'external'
-        name: null,   // اسم الخط لـ CSS
-        file: null,   // كائن File/Blob إذا كان الخط محلياً أو خارجياً
-    };
-
-    // --- الدوال المساعدة (Helper Functions) ---
-
-    function showStatus(msg, type) {
-        const el = document.getElementById('statusMsg');
-        el.innerText = msg;
-        el.className = 'status ' + type;
-        el.style.display = 'block';
-    }
-
-    function getRelativePath(fromPath, toPath) {
-        const fromParts = fromPath.split('/');
-        const toParts = toPath.split('/');
-        let i = 0;
-        while (i < fromParts.length && i < toParts.length && fromParts[i] === toParts[i]) { i++; }
-        let relativePath = '';
-        for (let j = i; j < fromParts.length - 1; j++) { relativePath += '../'; }
-        for (let j = i; j < toParts.length; j++) { relativePath += toParts[j] + (j === toParts.length - 1 ? '' : '/'); }
-        return relativePath.startsWith('/') ? relativePath.substring(1) : relativePath;
-    }
-
-    function removeLiveFontStyle() {
-        const oldStyle = document.getElementById('live-font-style');
-        if (oldStyle) oldStyle.remove();
-        document.getElementById('fontPreviewContainer').style.display = 'none';
-    }
-
-    function applyPreview(fontFamily) {
-        removeLiveFontStyle();
-        const container = document.getElementById('fontPreviewContainer');
-        const textAr = document.getElementById('fontPreviewTextAr');
-        const textEn = document.getElementById('fontPreviewTextEn');
-
-        container.style.display = 'block';
-        textAr.style.fontFamily = `'${fontFamily}', sans-serif`;
-        textEn.style.fontFamily = `'${fontFamily}', sans-serif`;
-    }
-
-    // --- دالة التحكم في اختيار الخط (handleFontSelection) ---
-    function handleFontSelection() {
-        const selectEl = document.getElementById('preloadedFontSelect');
-        const fontFileEl = document.getElementById('fontFile');
-        const externalFile = fontFileEl.files[0];
-
-        // 1. تحديد نوع الخط
-        if (externalFile) {
-            // أ) تم اختيار ملف خارجي
-            selectEl.value = 'none'; // إلغاء اختيار القائمة
-            fontSelection.type = 'external';
-            fontSelection.name = 'ExternalCustomFont'; 
-            fontSelection.file = externalFile;
-
-            // ... (منطق معاينة الخط الخارجي - يستخدم URL.createObjectURL) ...
-            const fontUrl = URL.createObjectURL(externalFile);
-            const fontName = fontSelection.name;
-
-            removeLiveFontStyle(); 
-            const style = document.createElement('style');
-            style.id = 'live-font-style';
-            style.innerHTML = `
-                @font-face {
-                    font-family: '${fontName}';
-                    src: url('${fontUrl}') format('opentype'), 
-                         url('${fontUrl}') format('truetype'),
-                         url('${fontUrl}') format('woff'),
-                         url('${fontUrl}') format('woff2');
-                }
-            `;
-            document.head.appendChild(style);
-            applyPreview(fontName);
-            setTimeout(() => URL.revokeObjectURL(fontUrl), 1000); 
-
-        } else if (selectEl.value !== 'none') {
-            // ب) تم اختيار خط من القائمة المنسدلة
-            fontFileEl.value = ''; // إلغاء الملف الخارجي
-
-            const selectedOption = selectEl.options[selectEl.selectedIndex];
-            const fontName = selectedOption.value;
-            const fontType = selectedOption.getAttribute('data-type');
-
-            fontSelection.type = fontType;
-            fontSelection.name = fontName;
-            fontSelection.file = null; 
-
-            if (fontType === 'local') {
-                // ** تطبيق BooksFont للمعاينة فقط (الحل لنقطة 3) **
-                applyPreview('BooksFont'); 
-
-                // تحميل الملف في الخلفية لضمان إضافته للـ EPUB
-                const info = LOCAL_FONT_INFO[fontName];
-                fetch(info.localPath)
-                    .then(response => {
-                        if (!response.ok) throw new Error("لم يتم العثور على ملف booksfont.ttf.");
-                        return response.blob();
-                    })
-                    .then(blob => {
-                        fontSelection.file = new File([blob], info.fileName, { type: info.mime });
-                    })
-                    .catch(e => {
-                        showStatus(`خطأ في تحميل الخط المحلي (${info.fileName}): ${e.message}. تأكد من وجوده في نفس المجلد.`, 'error');
-                        fontSelection.type = 'none';
-                        fontSelection.name = null;
-                        fontSelection.file = null;
-                    });
-            } else if (fontType === 'google') {
-                // معاينة خطوط جوجل
-                 applyPreview(fontName);
-            }
-        } else {
-            // ج) لا يوجد اختيار
-            fontFileEl.value = '';
-            fontSelection.type = 'none';
-            fontSelection.name = null;
-            fontSelection.file = null;
-            removeLiveFontStyle();
-        }
-    }
-
-
-    // --- الدالة الرئيسية لمعالجة الملفات (processEpub) ---
-
-    async function processEpub() {
-        const epubInput = document.getElementById('epubFile');
-        const coverInput = document.getElementById('coverFile');
-        const titleInput = document.getElementById('bookTitle').value.trim();
-        const authorInput = document.getElementById('bookAuthor').value.trim();
-        const languageInput = document.getElementById('bookLanguage').value.trim().toLowerCase();
-        const textDirection = document.querySelector('input[name="textDirection"]:checked').value; 
-
-        if (!epubInput.files[0]) {
-            showStatus('الرجاء اختيار ملف EPUB أولاً!', 'error');
-            return;
-        }
-
-        const originalFileName = epubInput.files[0].name;
-        const btn = document.getElementById('processBtn');
-        btn.disabled = true;
-        btn.innerText = 'جاري المعالجة... قد يستغرق الأمر بعض الوقت ⏳';
-        showStatus('جاري تحليل وتطبيق التعديلات الذكية...', 'success');
-
-        try {
-            const zip = new JSZip();
-            const epubData = await zip.loadAsync(epubInput.files[0]);
-            const parser = new DOMParser();
-            const serializer = new XMLSerializer();
-
-            // 1. تحديد المسارات الأساسية 
-            const containerXml = await epubData.file("META-INF/container.xml").async("text");
-            const containerDoc = parser.parseFromString(containerXml, "application/xml");
-            const rootfile = containerDoc.querySelector("rootfile");
-            if (!rootfile) throw new Error("ملف EPUB تالف: لا يوجد rootfile");
-            const opfPath = rootfile.getAttribute("full-path");
-            const opfDir = opfPath.substring(0, opfPath.lastIndexOf('/')); 
-
-            let opfContent = await epubData.file(opfPath).async("text");
-            const opfDoc = parser.parseFromString(opfContent, "application/xml");
-            const dcNs = "http://purl.org/dc/elements/1.1/";
-            const opfNs = "http://www.idpf.org/2007/opf";
-
-            const metadataEl = opfDoc.getElementsByTagName("metadata")[0];
-            const manifestEl = opfDoc.getElementsByTagName("manifest")[0];
-            const spineEl = opfDoc.getElementsByTagName("spine")[0]; 
-
-            if (!metadataEl || !manifestEl || !spineEl) {
-                throw new Error("ملف OPF تالف: مفقود عنصر metadata أو manifest أو spine.");
-            }
-            
-            // **الحل للخطأ: تعريف المتغيرات هنا لضمان الوصول إليها لاحقاً**
-            let oldCoverHref = null; 
-            let coverPageHref = null; 
-            // -----------------------------------------------------------------
-
-            // 2. تطبيق تعديلات الميتاداتا (العنوان، المؤلف، اللغة)
-
-            function updateOrCreateDcElement(tagName, newValue, attributes = {}) {
-                if (!newValue) return;
-
-                let element = opfDoc.querySelector(`dc\\:${tagName}`); 
-
-                if (!element) {
-                    element = opfDoc.createElementNS(dcNs, `dc:${tagName}`);
-                    metadataEl.appendChild(element);
-                }
-
-                element.textContent = newValue;
-                for (const key in attributes) {
-                    element.setAttributeNS(opfNs, `opf:${key}`, attributes[key]);
-                }
-            }
-
-            updateOrCreateDcElement("title", titleInput);
-            updateOrCreateDcElement("creator", authorInput, { role: "aut" });
-            updateOrCreateDcElement("language", languageInput);
-
-
-            // 3. تطبيق تعديلات الغلاف (مع معالجة الغلاف القديم وصفحة الغلاف الداخلية)
-
-            if (coverInput.files[0]) {
-                const coverFile = coverInput.files[0];
-                const coverMime = coverFile.type;
-                const coverExt = coverMime.split('/').pop() || 'jpeg';
-                const coverFileName = "new_cover." + coverExt;
-
-                // تحديد مسار الغلاف الجديد داخل الـ EPUB
-                const imagesDir = opfDir ? opfDir + "/images/" : "images/";
-                const coverFullPath = imagesDir + coverFileName;
-
-                // --- البحث عن العناصر القديمة للحذف والتعديل ---
-                
-                // 3.1. تحديد صورة الغلاف القديمة (من properties="cover-image")
-                const oldCoverItem = opfDoc.querySelector('item[properties~="cover-image"]');
-                if (oldCoverItem) {
-                    oldCoverHref = oldCoverItem.getAttribute("href");
-                    oldCoverItem.remove(); // حذف عنصر item القديم
-                }
-                
-                // 3.2. تحديد صفحة الغلاف الداخلية (الأكثر شمولية)
-                
-                // البحث 1: عن طريق ID (مثل 'cover-page' أو 'html-cover')
-                let coverPageItem = opfDoc.querySelector('item[id="cover-page"], item[id="html-cover"]');
-
-                // البحث 2: عن طريق الخاصية 'properties="nav"' (للتحقق من ملفات XHTML)
-                if (!coverPageItem) {
-                     coverPageItem = opfDoc.querySelector('item[properties~="nav"]');
-                }
-
-                // البحث 3: أول عنصر في الـ spine (الحل الأخير والأكثر شيوعاً)
-                if (!coverPageItem && spineEl.firstElementChild) {
-                    const firstSpineItemId = spineEl.firstElementChild.getAttribute("idref");
-                    const item = opfDoc.getElementById(firstSpineItemId);
-                    if (item && item.getAttribute("media-type").includes("xhtml")) {
-                        coverPageItem = item;
-                    }
-                }
-
-                if (coverPageItem) {
-                    coverPageHref = coverPageItem.getAttribute("href");
-                }
-                // --- نهاية البحث عن العناصر القديمة ---
-
-
-                // 3.3. إضافة ملف الغلاف الجديد إلى الـ ZIP
-                zip.file(coverFullPath, coverFile);
-
-                // 3.4. تنظيف OPF من إشارات الغلاف القديمة
-                let metaCover = opfDoc.querySelector('meta[name="cover"]');
-                if (metaCover) metaCover.remove();
-                const guideEl = opfDoc.getElementsByTagName("guide")[0];
-                if (guideEl) {
-                    const oldGuideItem = guideEl.querySelector('reference[type="cover"]');
-                    if (oldGuideItem) oldGuideItem.remove();
-                }
-
-                // 3.5. إضافة العناصر الجديدة للغلاف إلى OPF
-
-                // إضافة العنصر الجديد لـ <manifest>
-                const newCoverItem = opfDoc.createElement("item");
-                newCoverItem.setAttribute("id", "new-cover-image");
-                newCoverItem.setAttribute("href", getRelativePath(opfPath, coverFullPath));
-                newCoverItem.setAttribute("media-type", coverMime);
-                // إضافة الخاصية property="cover-image" لجعله الغلاف الرسمي
-                newCoverItem.setAttribute('properties', 'cover-image'); 
-                manifestEl.appendChild(newCoverItem);
-
-                // إضافة meta cover (للتوافق القديم)
-                const newMetaCover = opfDoc.createElement("meta");
-                newMetaCover.setAttribute("name", "cover");
-                newMetaCover.setAttribute("content", "new-cover-image"); 
-                metadataEl.appendChild(newMetaCover);
-
-
-                // 3.6. حذف ملف الغلاف القديم من الـ ZIP
-                if (oldCoverHref) {
-                    const oldCoverFullPath = opfDir ? opfDir + '/' + oldCoverHref : oldCoverHref;
-                    
-                    if (epubData.file(oldCoverFullPath)) {
-                        zip.remove(oldCoverFullPath); 
-                    }
-                }
-
-                // 3.7. معالجة صفحة الغلاف الداخلية (XHTML/HTML)
-                if (coverPageHref) {
-                    const fullPagePath = opfDir ? opfDir + '/' + coverPageHref : coverPageHref;
-                    let pageContent = await zip.file(fullPagePath)?.async("text");
-
-                    if (pageContent) {
-                        try {
-                            const pageDoc = parser.parseFromString(pageContent, "application/xhtml+xml");
-                            const relativeCoverPath = getRelativePath(fullPagePath, coverFullPath);
-                            
-                            // 3.7.1. تعديل وسم <img> (الطريقة الشائعة)
-                            const imgEl = pageDoc.querySelector('img'); 
-                            if (imgEl) {
-                                imgEl.setAttribute('src', relativeCoverPath);
-                                imgEl.setAttribute('style', 'max-width: 100%; height: auto; display: block; margin: 0 auto;');
-                            }
-                            
-                            // 3.7.2. تعديل وسم <svg> (لتوافق EPUB3 مع Fixed-Layout)
-                            // يجب تحديد مساحة الاسم لـ xlink:href
-                            const imageEl = pageDoc.querySelector('image'); 
-                            if (imageEl && imageEl.hasAttribute('xlink:href')) {
-                                imageEl.setAttribute('xlink:href', relativeCoverPath);
-                            }
-
-                            // 3.7.3. البحث عن أي CSS داخلي في الصفحة (للتأكد من عدم وجود background-image)
-                            const styleEl = pageDoc.querySelector('style');
-                            if (styleEl && styleEl.textContent.includes('background-image')) {
-                                // استبدال مسارات الصور القديمة في الـ CSS
-                                const cssContent = styleEl.textContent;
-                                
-                                // محاولة استبدال أي رابط صورة داخل الـ CSS (حل غير مثالي لكنه ضروري)
-                                // سنبحث عن أي مسار ينتهي بـ (jpg|jpeg|png|gif)
-                                const newCssContent = cssContent.replace(/url\(['"]?(.+?)['"]?\)/gi, (match, p1) => {
-                                    if (p1.match(/\.(jpg|jpeg|png|gif)/i)) {
-                                        return `url('${relativeCoverPath}')`;
-                                    }
-                                    return match;
-                                });
-                                styleEl.textContent = newCssContent;
-                            }
-                            
-                            // حفظ محتوى صفحة الغلاف المُعدَّلة
-                            zip.file(fullPagePath, serializer.serializeToString(pageDoc));
-                            
-                        } catch(e) {
-                             console.warn(`تحذير: فشل تحليل أو تعديل صفحة الغلاف الداخلية: ${e.message}`);
-                        }
-                    }
-                }
-            }
-
-
-            // 4. تجهيز قائمة ملفات المحتوى (XHTML)
-            let xhtmlFiles = [];
-            const items = opfDoc.getElementsByTagName("item");
-            for (let i = 0; i < items.length; i++) {
-                const mime = items[i].getAttribute("media-type");
-                const href = items[i].getAttribute("href");
-                if (mime === "application/xhtml+xml" || mime === "text/html") {
-                    // استثناء صفحة الغلاف إذا تم تعديلها في الخطوة 3.7 (تجنب تكرار العمل)
-                    if (href !== coverPageHref) { 
-                        xhtmlFiles.push(href);
-                    }
-                }
-            }
-            // إضافة صفحة الغلاف إلى قائمة الملفات العامة إذا لم يتم العثور عليها عبر البحث
-            if (coverPageHref && !xhtmlFiles.includes(coverPageHref)) {
-                 xhtmlFiles.push(coverPageHref);
-            }
-
-
-            // 5. تجهيز الخط وتطبيق القواعد
-            let fontName = fontSelection.name; 
-            let fontFullPath = null;
-            let fontMime = null;
-
-            if (fontSelection.type === 'local' || fontSelection.type === 'external') { 
-                // أ) خط محلي/خارجي - يجب تضمين الملف
-                const fontFile = fontSelection.file;
-                if (!fontFile) throw new Error("خطأ: تعذر تحميل ملف الخط المحلي أو الخارجي.");
-
-                fontMime = fontFile.type || "font/opentype";
-                const fontExt = fontMime.includes('woff') ? fontMime.split('/').pop() : fontFile.name.split('.').pop();
-                const fontFileName = "custom-font-" + fontName.replace(/[^a-zA-Z0-9]/g, '') + "." + fontExt;
-
-                const fontsDir = opfDir ? opfDir + "/fonts/" : "fonts/";
-                fontFullPath = fontsDir + fontFileName; 
-
-                zip.file(fontFullPath, fontFile); // إضافة ملف الخط إلى الـ ZIP
-
-                // إضافة الخط إلى OPF Manifest
-                const fontItem = opfDoc.createElement("item");
-                fontItem.setAttribute("id", `new-custom-font-${fontName.replace(/[^a-zA-Z0-9]/g, '')}`);
-                fontItem.setAttribute("href", getRelativePath(opfPath, fontFullPath));
-                fontItem.setAttribute("media-type", fontMime);
-                manifestEl.appendChild(fontItem);
-            }
-
-            // 6. الحقن الآمن في ملفات XHTML (تعديل الاتجاه والخطوط)
-            for (let xhtmlHref of xhtmlFiles) {
-                const fullXhtmlPath = opfDir ? opfDir + '/' + xhtmlHref : xhtmlHref;
-                let xhtmlContent = await zip.file(fullXhtmlPath)?.async("text");
-
-                if (!xhtmlContent) continue;
-
-                const xhtmlDoc = parser.parseFromString(xhtmlContent, "application/xhtml+xml"); 
-
-                const htmlEl = xhtmlDoc.querySelector('html');
-                const headEl = xhtmlDoc.querySelector('head');
-                const bodyEl = xhtmlDoc.querySelector('body');
-
-                if (!headEl || !bodyEl) continue;
-
-                // 6.1. تطبيق اللغة والاتجاه
-                if (htmlEl && languageInput) {
-                    htmlEl.setAttribute('lang', languageInput);
-                    htmlEl.setAttribute('xml:lang', languageInput);
-                }
-
-                if (bodyEl && textDirection !== 'none') {
-                    const align = textDirection === 'rtl' ? 'justify' : 'left';
-                    bodyEl.setAttribute('dir', textDirection);
-
-                    const oldDirStyle = headEl.querySelector('style#dir_style');
-                    if(oldDirStyle) oldDirStyle.remove();
-
-                    const styleDirEl = xhtmlDoc.createElement('style');
-                    styleDirEl.setAttribute('type', 'text/css');
-                    styleDirEl.setAttribute('id', 'dir_style');
-                    styleDirEl.textContent = `body { direction: ${textDirection} !important; text-align: ${align} !important; }`;
-                    headEl.appendChild(styleDirEl);
-                }
-
-                // 6.2. تطبيق الخط
-                if (fontSelection.type !== 'none') {
-                    const oldFontLink = headEl.querySelector('link#custom_font_link');
-                    const oldFontStyle = headEl.querySelector('style#custom_font_style');
-                    if(oldFontLink) oldFontLink.remove();
-                    if(oldFontStyle) oldFontStyle.remove();
-
-                    const cssRule = `*, body, p, div, span, h1, h2, h3, h4, h5, h6, a, li, blockquote, dd, dt { font-family: '${fontName}', sans-serif !important; line-height: 1.7 !important; }`;
-
-                    if (fontSelection.type === 'local' || fontSelection.type === 'external') {
-                        const fontUrl = getRelativePath(fullXhtmlPath, fontFullPath);
-                        const fontFormat = fontMime.includes('woff') ? 'woff2' : 'truetype'; 
-                        const fontFaceRule = `@font-face { font-family: '${fontName}'; src: url('${fontUrl}') format('${fontFormat}'); font-weight: normal; font-style: normal; }`;
-
-                        const styleEl = xhtmlDoc.createElement('style');
-                        styleEl.setAttribute('type', 'text/css');
-                        styleEl.setAttribute('id', 'custom_font_style');
-                        styleEl.textContent = fontFaceRule + "\n" + cssRule;
-                        headEl.appendChild(styleEl);
-
-                    } else if (fontSelection.type === 'google') {
-                        const fontLinkUrl = `https://fonts.googleapis.com/css2?family=${fontName.replace(/ /g, '+')}:wght@400;700&display=swap`;
-
-                        const linkEl = xhtmlDoc.createElement('link');
-                        linkEl.setAttribute('rel', 'stylesheet');
-                        linkEl.setAttribute('href', fontLinkUrl);
-                        linkEl.setAttribute('id', 'custom_font_link');
-                        headEl.appendChild(linkEl);
-
-                        const styleEl = xhtmlDoc.createElement('style');
-                        styleEl.setAttribute('type', 'text/css');
-                        styleEl.setAttribute('id', 'custom_font_style');
-                        styleEl.textContent = cssRule;
-                        headEl.appendChild(styleEl);
-                    }
-
-                    bodyEl.setAttribute('style', `font-family: '${fontName}', sans-serif !important;`);
-                }
-
-                // 6.3. حفظ محتوى XHTML
-                zip.file(fullXhtmlPath, serializer.serializeToString(xhtmlDoc));
-            }
-
-            // 7. حفظ ملف OPF النهائي
-            const newOpfContent = serializer.serializeToString(opfDoc);
-            zip.file(opfPath, newOpfContent);
-
-            // 8. إنشاء الملف وتحميله 
-            const content = await zip.generateAsync({
-                type:"blob",
-                mimeType: "application/epub+zip"
-            });
-
-            let finalFileName = originalFileName.replace(/\.(epub|zip|rar|tar)$/gi, '') + '.epub';
-            saveAs(content, finalFileName);
-
-            showStatus('تم بنجاح! ✅ اكتمل التحرير وبدأ تحميل الكتاب.', 'success');
-
-        } catch (e) {
-            console.error(e);
-            showStatus(`حدث خطأ فادح أثناء المعالجة: ${e.message}. يرجى التحقق من تنسيق ملف EPUB.`, 'error');
-
-        } finally {
-            // إعادة تفعيل الزر
-            btn.innerText = '✅ تنفيذ التعديلات وتوليد الكتاب الجديد';
-            btn.disabled = false;
-        }
-    }
-
-    document.addEventListener('DOMContentLoaded', handleFontSelection);
-</script>
-
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <h1>محرر بيانات EPUB</h1>
+      <p>عدّل بيانات الكتاب وغلافه واتجاه نصه وخطوطه مباشرةً في المتصفح، وتتم المعالجة محليًا دون رفع أي ملف.</p>
+    </section>
+
+    <section class="card glass">
+      <header class="card-head">
+        <span class="step-no">1</span>
+        <h2>ملف الكتاب</h2>
+      </header>
+      <label class="dropzone" id="epubDrop">
+        <input type="file" id="epubFile" accept=".epub,application/epub+zip">
+        <svg class="icon icon-lg" aria-hidden="true"><use href="#i-upload"/></svg>
+        <strong>اسحب ملف EPUB هنا أو اضغط للاختيار</strong>
+        <span class="file-name" id="epubName"></span>
+      </label>
+    </section>
+
+    <section class="card glass">
+      <header class="card-head">
+        <span class="step-no">2</span>
+        <h2>البيانات الأساسية</h2>
+        <span class="badge">اختياري</span>
+      </header>
+      <div class="field">
+        <label for="bookTitle">عنوان الكتاب</label>
+        <input type="text" id="bookTitle" data-placeholder="عنوان الكتاب الجديد" placeholder="عنوان الكتاب الجديد" autocomplete="off">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="bookAuthor">المؤلف</label>
+          <input type="text" id="bookAuthor" data-placeholder="اسم المؤلف الجديد" placeholder="اسم المؤلف الجديد" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="bookLanguage">رمز اللغة</label>
+          <input type="text" id="bookLanguage" list="languageList" dir="ltr" data-placeholder="ar أو en" placeholder="ar أو en" autocomplete="off">
+          <datalist id="languageList">
+            <option value="ar"></option>
+            <option value="en"></option>
+            <option value="fa"></option>
+            <option value="ur"></option>
+            <option value="tr"></option>
+            <option value="fr"></option>
+          </datalist>
+        </div>
+      </div>
+      <p class="note">تغيير اللغة ضروري لتفعيل الخط العربي المستورد في الكتاب ولحلّ بعض مشكلات اتجاه النص. القيم الحالية للكتاب تظهر داخل الحقول بعد اختياره.</p>
+    </section>
+
+    <section class="card glass">
+      <header class="card-head">
+        <span class="step-no">3</span>
+        <h2>صورة الغلاف</h2>
+        <span class="badge">اختياري</span>
+      </header>
+      <div class="cover-row">
+        <div class="cover-preview" id="coverPreview">
+          <svg class="icon cover-empty" aria-hidden="true"><use href="#i-image"/></svg>
+          <img id="coverImg" alt="">
+          <span class="cover-caption" id="coverCaption"></span>
+        </div>
+        <div class="cover-actions">
+          <label class="dropzone compact" id="coverDrop">
+            <input type="file" id="coverFile" accept="image/jpeg,image/png">
+            <svg class="icon icon-lg" aria-hidden="true"><use href="#i-image"/></svg>
+            <span>
+              <strong>اختر صورة الغلاف</strong>
+              <span class="file-name" id="coverName"></span>
+            </span>
+          </label>
+          <button class="btn btn-sm" type="button" id="coverClear" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+            إلغاء الغلاف الجديد
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card glass">
+      <header class="card-head">
+        <span class="step-no">4</span>
+        <h2>اتجاه النص</h2>
+        <span class="badge">اختياري</span>
+      </header>
+      <div class="segmented" role="radiogroup" aria-label="اتجاه النص">
+        <label><input type="radio" name="textDirection" value="rtl"><span>من اليمين (RTL)</span></label>
+        <label><input type="radio" name="textDirection" value="ltr"><span>من اليسار (LTR)</span></label>
+        <label><input type="radio" name="textDirection" value="none" checked><span>بدون تغيير</span></label>
+      </div>
+      <p class="note">يُطبَّق الاتجاه المحدد على جميع ملفات محتوى الكتاب.</p>
+    </section>
+
+    <section class="card glass">
+      <header class="card-head">
+        <span class="step-no">5</span>
+        <h2>فرض خط على الكتاب</h2>
+        <span class="badge">اختياري</span>
+      </header>
+      <div class="field">
+        <label for="fontSelect">اختر خطًا من القائمة</label>
+        <select id="fontSelect">
+          <option value="none">بدون تغيير على الخطوط (افتراضي)</option>
+        </select>
+      </div>
+      <div class="divider">أو</div>
+      <label class="dropzone compact" id="fontDrop">
+        <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2">
+        <svg class="icon icon-lg" aria-hidden="true"><use href="#i-type"/></svg>
+        <span>
+          <strong>ارفع ملف خط خارجي (TTF / OTF / WOFF)</strong>
+          <span class="file-name" id="fontName"></span>
+        </span>
+      </label>
+      <div class="font-preview" id="fontPreview">
+        <p class="note">معاينة الخط المختار</p>
+        <p class="sample-ar" id="sampleAr">«عندما تلعب لُعبة العروش، إمَّا أن تربح أو تموت»</p>
+        <p class="sample-en" id="sampleEn" dir="ltr" lang="en">“When you play the game of thrones, you win or you die. There is no middle ground.”</p>
+      </div>
+      <p class="note">خطوط Google لا تُضمَّن داخل الكتاب، وتحتاج إلى اتصال بالإنترنت أثناء القراءة. الخطوط المحلية والخارجية تُضمَّن داخل الملف.</p>
+    </section>
+
+    <section class="card glass actions">
+      <button class="btn btn-primary btn-lg btn-block" type="button" id="processBtn" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
+        <span id="processLabel">تنفيذ التعديلات وتوليد الكتاب الجديد</span>
+      </button>
+      <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="progressBar"></i></div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="epub.js"></script>
 </body>
 </html>
