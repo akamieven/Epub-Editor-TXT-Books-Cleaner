@@ -39,12 +39,35 @@ const fmt = (n) => n.toLocaleString('en-US');
 
 /* ---------- Editor state, statistics and history ---------- */
 
-function updateStats() {
+let statsFrame = 0;
+
+function computeStats() {
   const text = els.editor.value;
-  const trimmed = text.trim();
-  els.statChars.textContent = fmt(text.length);
-  els.statWords.textContent = fmt(trimmed ? trimmed.split(/\s+/).length : 0);
-  els.statLines.textContent = fmt(text ? text.split('\n').length : 0);
+  const len = text.length;
+  let words = 0;
+  let lines = len ? 1 : 0;
+  let inWord = false;
+  for (let i = 0; i < len; i++) {
+    const c = text.charCodeAt(i);
+    if (c === 10) lines++;
+    const space = c === 32 || (c >= 9 && c <= 13) || c === 160 || c === 0xfeff || c === 0x2028 || c === 0x2029;
+    if (space) inWord = false;
+    else if (!inWord) {
+      inWord = true;
+      words++;
+    }
+  }
+  els.statChars.textContent = fmt(len);
+  els.statWords.textContent = fmt(words);
+  els.statLines.textContent = fmt(lines);
+}
+
+function updateStats() {
+  if (statsFrame) return;
+  statsFrame = setTimeout(() => {
+    statsFrame = 0;
+    computeStats();
+  }, 120);
 }
 
 function updateUndo() {
